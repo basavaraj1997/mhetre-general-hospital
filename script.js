@@ -102,18 +102,50 @@ const successMsg = document.getElementById('form-success');
 const errorMsg = document.getElementById('form-error');
 
 if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
-        const name = formData.get('fullName');
-        const phone = formData.get('phone');
+        const name = (formData.get('fullName') || '').toString().trim();
+        const phone = (formData.get('phone') || '').toString().trim();
 
-        if (name && phone) {
+        if (!name || !phone) {
+            errorMsg.classList.remove('hidden');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+        }
+
+        const isStaticDemoHost =
+            window.location.protocol === 'file:' ||
+            window.location.hostname.endsWith('github.io') ||
+            window.location.hostname === 'localhost' ||
+            window.location.hostname === '127.0.0.1';
+
+        try {
+            if (!isStaticDemoHost) {
+                const response = await fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData).toString(),
+                });
+                if (!response.ok) {
+                    throw new Error('Form submission failed');
+                }
+            }
             form.style.display = 'none';
             successMsg.classList.remove('hidden');
             errorMsg.classList.add('hidden');
-        } else {
+        } catch (err) {
             errorMsg.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
         }
     });
 }

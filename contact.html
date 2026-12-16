@@ -95,7 +95,11 @@
                 <p class="section-desc">Fill out the form below and our team will contact you shortly to confirm your appointment.</p>
             </div>
             <div class="form-wrapper">
-                <form id="appointment-form" class="appointment-form">
+                <form id="appointment-form" class="appointment-form" name="appointment" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+                    <input type="hidden" name="form-name" value="appointment">
+                    <p class="hidden">
+                        <label>Don't fill this out if you're human: <input name="bot-field"></label>
+                    </p>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="fullName">Full Name *</label>
