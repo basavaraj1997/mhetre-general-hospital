@@ -68,7 +68,7 @@ function animateCounters() {
 }
 
 // ========== Intersection Observer for Animations ==========
-const observerOptions = { threshold: 0.2, rootMargin: '0px 0px -50px 0px' };
+const observerOptions = { threshold: 0.05, rootMargin: '0px 0px -10px 0px' };
 let statsAnimated = false;
 
 const observer = new IntersectionObserver((entries) => {
@@ -83,8 +83,16 @@ const observer = new IntersectionObserver((entries) => {
     });
 }, observerOptions);
 
-document.querySelectorAll('.feature-card, .service-card, .doctor-card, .contact-info-card, .about-content, .stat-item').forEach(el => {
+document.querySelectorAll('.feature-card, .service-card, .facility-card, .doctor-card, .contact-info-card, .about-content, .stat-item, .overview-panel').forEach(el => {
     el.classList.add('animate-on-scroll');
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+        el.classList.add('visible');
+        if (el.closest('.about-section') && !statsAnimated) {
+            statsAnimated = true;
+            animateCounters();
+        }
+    }
     observer.observe(el);
 });
 
